@@ -1,43 +1,142 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Job Application Tracker
+
+A full-stack job search organizer built with Next.js. It helps users keep applications, interviews, offers, and rejections organized in one visual Kanban board.
+
+## Features
+
+- Email and password authentication
+- A personal board created automatically for each user
+- A Kanban workflow with **Wish List**, **Applied**, **Interviewing**, **Offer**, and **Rejected** stages
+- Drag-and-drop cards to move applications between stages or reorder them
+- Job application details, including:
+  - Company
+  - Position
+  - Location
+  - Salary
+  - Job URL
+  - Tags
+  - Notes
+  - Description
+- Edit and delete application cards
+- MongoDB-backed persistence
+- Responsive Next.js interface
+
+## Tech Stack
+
+- [Next.js 16](https://nextjs.org/) with the App Router
+- [React 19](https://react.dev/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [MongoDB](https://www.mongodb.com/) and [Mongoose](https://mongoosejs.com/)
+- [Better Auth](https://www.better-auth.com/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [dnd-kit](https://dndkit.com/) for drag-and-drop interactions
+- [Zod](https://zod.dev/) for form validation
+
+## How It Works
+
+When a user signs up, Better Auth creates their account and a database hook initializes a board named **Job Hunt**. The board starts with five default columns and stores the columns and applications as separate MongoDB documents.
+
+The dashboard loads the user's board and populates its columns and job applications. A drag-and-drop context lets users move cards between columns or change their position within a column. Server actions persist each change and revalidate the dashboard.
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 22 or newer
+- npm
+- A MongoDB database, such as MongoDB Atlas
+
+### Installation
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/bhavneetsoni99/nextjs-job-application-tracker.git
+cd nextjs-job-application-tracker
+```
+
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Create `.env.local` in the project root:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+BETTER_AUTH_SECRET=your_secure_random_secret
+BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000
+```
+
+Generate a secure authentication secret with:
+
+```bash
+openssl rand -base64 32
+```
+
+4. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Create a production build |
+| `npm start` | Start the production server |
+| `npm run lint` | Run ESLint |
+| `npm run seed:jobs` | Run the job data seed script |
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+app/                  Next.js App Router pages and API routes
+components/           Kanban board and reusable UI components
+lib/actions/          Server actions for job application updates
+lib/auth/             Better Auth configuration and client
+lib/models/           Mongoose schemas and shared model types
+lib/hooks/            Board state and drag-and-drop state helpers
+scripts/              Data and maintenance scripts
+public/               Static assets
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploying to Render
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The repository includes a Render Blueprint at [`render.yaml`](./render.yaml).
 
-## Deploy on Render
+1. Create a MongoDB Atlas database and allow network access from your Render service.
+2. Push the repository to GitHub or GitLab.
+3. In Render, choose **New > Blueprint** and select the repository.
+4. Enter `MONGODB_URI` when prompted.
+5. Render generates `BETTER_AUTH_SECRET`.
+6. After the first deployment, set `BETTER_AUTH_URL` and `NEXT_PUBLIC_BETTER_AUTH_URL` to the public Render URL, for example:
 
-This app uses MongoDB and Better Auth, so configure both before starting the Render service.
+```env
+BETTER_AUTH_URL=https://your-service.onrender.com
+NEXT_PUBLIC_BETTER_AUTH_URL=https://your-service.onrender.com
+```
 
-1. Create a MongoDB database in MongoDB Atlas and allow network access from Render (`0.0.0.0/0`, or a static Render egress range).
-2. Push this repository to GitHub or GitLab.
-3. In Render, choose **New > Blueprint** and select the repository. Render reads `render.yaml`.
-4. Enter the MongoDB connection string as `MONGODB_URI`.
-5. After the first deployment, set `BETTER_AUTH_URL` to the service URL, for example `https://job-application-tracker.onrender.com`.
-6. Redeploy the service.
+7. Redeploy the service.
 
-For manual setup, use `npm ci && npm run build` as the build command and `npm start` as the start command. The service must run as a Node.js web service; Render supplies the `PORT` environment variable, and `next start` uses it automatically.
+Manual Render settings:
+
+- Build command: `npm ci && npm run build`
+- Start command: `npm start`
+- Runtime: Node
+- Health check path: `/`
+
+## Environment Variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `MONGODB_URI` | Yes | MongoDB database connection string |
+| `BETTER_AUTH_SECRET` | Yes | Secret used to sign authentication values |
+| `BETTER_AUTH_URL` | Yes | Public server URL used by Better Auth |
+| `NEXT_PUBLIC_BETTER_AUTH_URL` | Yes | Public URL used by the browser authentication client |
