@@ -37,7 +37,8 @@ export const auth = betterAuth({
                 }
             }
         }
-    }, 
+    },
+    trustedOrigins: ["http://localhost:3000", "https://job-application-tracker-kmda.onrender.com/"],
 })
 
 export async function getSession(){
