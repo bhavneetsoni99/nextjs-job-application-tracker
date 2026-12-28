@@ -1,0 +1,68 @@
+'use client'
+import { Briefcase } from "lucide-react";
+import Link from "next/link"
+import {Button} from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "./ui/avatar";
+import { useSession } from "@/lib/auth/auth-client";
+import SignOutBtn from "./sign-out-btn";
+
+export default function Navbar(){
+    const {data: session} = useSession()
+    const user = session?.user
+    return <nav className="border-b border-gray-200 bg-white">
+        <div className="container mx-auto flex h-16 items-center px-4 justify-between">
+            <Link href="/"
+            className="flex items-center gap2 text-xl font-semibold text-primary">
+                <Briefcase />
+                Job Tracker
+            </Link>
+            <div className="flex flex-center gap-4">
+                {user ? (
+                    <>
+                        <Link href="/dashboard">
+                            <Button variant="ghost" className="text-gray-700 hover:text-black bg-primary hover:bg-primary/9">Dashboard</Button>
+                        </Link> 
+                        <DropdownMenu>
+                            <DropdownMenuTrigger>
+                                <Button variant ="ghost" 
+                                className="relative h-8 w-8 rounded-full">
+                                    <Avatar className="h-8 w-8">
+                                        <AvatarFallback className="bg-primary text-white">
+                                            {user.name[0].toUpperCase()}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                </Button>
+                        </DropdownMenuTrigger>
+
+                    <DropdownMenuContent className="w-56" align="end">
+                        <DropdownMenuGroup>
+                        <DropdownMenuLabel className="font-normal">
+                            <div className="flex flex-col space-y-1">
+                                <p className="text-sm font-medium leading-none">{user.name}</p>
+                                <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+
+                            </div>
+                        </DropdownMenuLabel>
+                        <SignOutBtn />
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                </>)
+                :(<>
+                    <Link href="/sign-in" > 
+                        <Button variant="ghost" className="text-gray-700 hover:text-black">
+                            Log In
+                        </Button>
+                    </Link>
+                    <Link href="/sign-up" className="flex items-center">
+                        <Button className="bg-primary hover:bg-primary/90">
+                        Start for free
+                        </Button>
+                    </Link>
+                </>)
+                }
+            </div>
+        </div>
+    </nav>
+}
